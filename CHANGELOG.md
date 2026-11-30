@@ -23,6 +23,10 @@ section number); this file is the *what happened, when* log.
   [ARCHITECTURE.md §6.42](ARCHITECTURE.md#642-sequence-mode-next-categorys-startlist-preview-in-the-queue-list).
 
 ### Fixed
+- **The guides could not be closed.** A PDF opened from "About" has no back button in
+  a kiosk browser or a home-screen app. The links now open `guide.html`, a page with
+  a "← Back to Callzone" button, a switch between the quick guide and the user guide
+  and a download link. See [ARCHITECTURE.md §6.56](ARCHITECTURE.md#656-the-guides-open-in-a-viewer-page-with-a-back-to-callzone-button).
 - **Lead: athletes marked DNS are skipped.** A DNS athlete stays "pending" in
   results.info (`score: "DNS"` on the ascent), so the wall kept showing them as
   CLIMBING/NEXT, and a DNS athlete at the end kept the round from finishing. They

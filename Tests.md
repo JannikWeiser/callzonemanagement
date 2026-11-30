@@ -378,6 +378,7 @@ siehe AGENTS.md §3/§4) und Boulder mit Gruppen `13709` (Event 1594).
 | A-19 | Lead/Boulder: „⇄ Order“ → ◀ ▶ bei einem Reiter → „✓ Done“ | Reiter und Lanes in neuer Reihenfolge, `order=…` im „Link for this tablet“, nach Neuladen und über den Link gleich; zurück zur natürlichen Reihenfolge → `order` verschwindet; bei Speed gibt es den Knopf nicht | ✔ |
 | A-21 | Split View: „⇄ Order“ in jeder Spalte (auch in einer gemeinsamen Sitzung, dort nur der Knopf ohne Auswahl-Reiter) | Spalten ordnen sich unabhängig, `corder=…` im Link, nach Neuladen und über den Link gleich | ✔ |
 | A-22 | Sequence mit zwei Lead-Runden gleicher Routenzahl, Route 1 fertig, Route 2 läuft | Route 1: „Round finished“, darunter „Next Category: <Runde>“ und die ersten 7 Namen (1–7); Route 2 normal | ✔ |
+| A-23 | About → „Quick Guide“ / „User Guide“ | öffnet die Seite `guide.html` mit „← Back to Callzone“, Umschalter und „Download PDF“, das PDF steht darunter; „Back“ führt zurück (direkt geöffneter Link → Startseite) | ✔ (Chrome; iPad-Safari und Raspberry-Pi-Browser nicht geprüft) |
 | A-20 | Kiosk ohne Fullscreen-API (Fenster füllt den Bildschirm, Raspberry-Pi-Kiosk) | „Link for this tablet“ + QR, „switch round“ und der Steuer-Link des Trainings sind weg, auch nach mehreren Polls; im normalen Fenster wieder da | ✔ (Fenstergröße = Bildschirm simuliert, echter Pi nicht geprüft) |
 | A-10 | Safari < 16 (keine Container-Query-Einheiten) | alte Schriftgrößen als Fallback | ○ |
 

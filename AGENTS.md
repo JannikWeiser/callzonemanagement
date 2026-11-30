@@ -909,6 +909,11 @@ previously-reported problems:
   `renderBoard(lastRoundData)` for a paired entry. See
   [ARCHITECTURE.md §6.45](ARCHITECTURE.md#645-wall-display-rework-greenredgrey-cards-container-query-font-sizes-speed-lane-swap).
 
+- **Guides in a viewer page (6.56)** - the "About" links open `guide.html` (a
+  "← Back to Callzone" bar + the PDF), never the bare PDF: a PDF in a kiosk browser
+  or home-screen app has no way back. See
+  [ARCHITECTURE.md §6.56](ARCHITECTURE.md#656-the-guides-open-in-a-viewer-page-with-a-back-to-callzone-button).
+
 - **"Round finished" + next category (6.55)** - a FINISHED lane shows "Next
   Category: <label>" and the first 7 athletes of the next round under it
   (`lane.nextCategory`, set in `withNextCategoryPreview()`), requested by the

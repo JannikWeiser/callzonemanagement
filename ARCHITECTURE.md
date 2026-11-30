@@ -3977,6 +3977,19 @@ numbered from 1.
   whole round is finished the sequence moves on anyway; this is for lanes that
   finish earlier than the round.
 
+### 6.56 The guides open in a viewer page with a "Back to Callzone" button
+
+**Reported by the owner:** after opening a guide (PDF) from "About" there was no
+way back to the software. A bare PDF in a new tab has no back button in a kiosk
+browser (Raspberry Pi) or a home-screen app, and no tab bar to close.
+`public/guide.html?doc=quick|user` is a small page of its own: a top bar with
+**"← Back to Callzone"**, a switch between the two guides and "Download PDF", and
+the PDF in an `<object>` below it (fallback text + download link where the browser
+cannot show a PDF inline). The About links open it in the SAME window (no
+`target="_blank"`), "Back" uses `history.back()` when the person came from this
+site and goes to `/` otherwise (a link opened directly). Don't link the PDFs
+directly from the app again.
+
 ## 7. Explicitly out of scope (do not "fix" without asking)
 
 - **A visual bracket tree** for Speed elimination (like the PDF heat sheet
