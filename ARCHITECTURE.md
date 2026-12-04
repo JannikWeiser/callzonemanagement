@@ -4050,6 +4050,26 @@ hosted session, or with a session of another event, the button is the plain
 Not covered (ideas not chosen): a hint on a wall that is not in the session, a
 tablet count per round on the JP page.
 
+### 6.59 Pace: a separate Speed schedule tool at `/pace/`, linked next to the mode tabs
+
+**What:** `public/pace/` (`index.html`, `pace-core.js`, `pace.js`, `pace.css`,
+tests in `test/pace-core.test.js`) is a separate page, German UI on purpose: a
+bar that shows how far a Speed competition is ahead of or behind its planned
+schedule (planned heats x seconds per heat, compared with the finished heats
+from results.info). It only shares this server: `/api/event`, `/api/round`
+(same 3 s cache as the tablets, so it adds no upstream load per device) and the
+training counters. It does not load `app.js`; its Speed heat rules are a COPY of
+5.5/5.7 (`heatIsDone`, shared quali index) - fix both places. Its plan lives in
+the URL (`#p=...`), nothing is stored on the server.
+
+**Link from Callzone (decided with the owner, "Variante A"):** after an event
+loads, `updatePaceLink()` shows a dashed, outlined "Pace ↗ - Speed schedule ·
+separate tool" link behind a divider at the end of `#modeTabs`, only if the
+event has Speed rounds. It is an `<a target="_blank">`, not a `.mode-tab`, so
+`setMode()` and the tab handlers never see it, and it must not read as a fourth
+mode. Its href hands the event over (`/pace/?host=<host>&event=<id>`), Pace
+then loads it right away; opened directly, Pace keeps its own host/event input.
+
 ## 7. Explicitly out of scope (do not "fix" without asking)
 
 - **A visual bracket tree** for Speed elimination (like the PDF heat sheet

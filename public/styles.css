@@ -1005,3 +1005,28 @@ button.ghost {
 .fit-measure .card-athlete,
 .fit-measure .queue-list li { white-space: nowrap; }
 .fit-measure .queue-list:not(.fit-probe) { display: none; }
+
+/* Pace link (6.59): a separate tool next to the mode tabs - outlined and
+   dashed, behind a divider, so it does not read as a fourth mode. */
+.mode-tabs-sep {
+  width: 1px;
+  align-self: stretch;
+  background: #333846;
+  margin: 0 0.25rem;
+}
+.pace-link {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.25rem 1rem;
+  border-radius: 999px;
+  border: 1px dashed #4a5163;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.15;
+}
+.pace-link:hover, .pace-link:focus-visible { border-color: var(--accent); color: var(--text); }
+.pace-link-title { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+.pace-link-sub { font-size: 0.7rem; }
+/* On a phone the tabs wrap and the divider would dangle at a line end. */
+@media (max-width: 520px) { .mode-tabs-sep { display: none; } }

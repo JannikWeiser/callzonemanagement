@@ -646,6 +646,17 @@ async function loadEvent() {
   }
 }
 
+// Link to Pace (/pace/, a separate Speed schedule tool, 6.59) next to the mode
+// tabs - only for events with Speed rounds, with this event handed over in the
+// query string so Pace loads it right away.
+function updatePaceLink(host, eventId, hasSpeed) {
+  const link = document.getElementById("paceLink");
+  const sep = document.getElementById("paceSep");
+  if (!link || !sep) return;
+  link.hidden = sep.hidden = !hasSpeed;
+  link.href = `/pace/?host=${encodeURIComponent(host)}&event=${encodeURIComponent(eventId)}`;
+}
+
 const STATUS_LABEL = {
   active: "live",
   pending: "not started",
@@ -792,6 +803,7 @@ function populateRounds(eventData, host, eventId) {
   // call since setMode() reads it.
   el.modeTabs.hidden = entries.length === 0;
   if (entries.length === 0) showError("This event has no categories/rounds.");
+  updatePaceLink(host, eventId, entries.some((e) => e.isSpeed));
 
   // Only Speed elimination rounds have stages to interleave on - quali
   // rounds and non-Speed finals have nothing analogous (see 6.12).

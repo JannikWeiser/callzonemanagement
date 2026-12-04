@@ -8,6 +8,11 @@ section number); this file is the *what happened, when* log.
 ## Unreleased
 
 ### Added
+- **Pace (`/pace/`): a separate Speed schedule tool, linked next to the mode
+  tabs.** For events with Speed rounds a small dashed "Pace ↗" link (marked
+  "separate tool") opens Pace in a new tab with the loaded event handed over.
+  Pace itself only shares this server's proxy endpoints. See
+  [ARCHITECTURE.md §6.59](ARCHITECTURE.md#659-pace-a-separate-speed-schedule-tool-at-pace-linked-next-to-the-mode-tabs).
 - **"Show session <id> (all tablets)" instead of "Show sequence" while this
   device hosts the session of the loaded event.** Reported live: a wall started
   with "Show sequence" was a local copy and never showed a TI. The local

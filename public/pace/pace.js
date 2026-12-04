@@ -81,7 +81,23 @@
     } else {
       plan = null;
       showSetup();
+      takeEventFromQuery();
     }
+  }
+
+  // Aus Callzone geoeffnet (/pace/?host=prod&event=2101): Event vorbelegen und
+  // gleich laden. Direkt aufgerufen bleibt die normale Eingabe.
+  let queryTaken = false;
+  function takeEventFromQuery() {
+    if (queryTaken) return;
+    queryTaken = true;
+    const q = new URLSearchParams(location.search);
+    const host = q.get("host");
+    const ev = q.get("event");
+    if (!ev || !/^\d+$/.test(ev)) return;
+    if (host && [...$("host").options].some((o) => o.value === host)) $("host").value = host;
+    $("eventId").value = ev;
+    $("loadEvent").click();
   }
   window.addEventListener("hashchange", route);
 

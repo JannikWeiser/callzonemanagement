@@ -36,6 +36,13 @@
     <button type="button" class="mode-tab" data-mode="single">Single round</button>
     <button type="button" class="mode-tab" data-mode="training">Training</button>
     <button type="button" class="mode-tab mode-tab--advanced" data-mode="sequence">Sequence <span class="mode-tab-badge">Advanced</span></button>
+    <!-- Pace (6.59): a separate tool, not a fourth mode - outlined, behind a
+         divider, opens in a new tab with this event pre-filled. Speed events only. -->
+    <span id="paceSep" class="mode-tabs-sep" aria-hidden="true" hidden></span>
+    <a id="paceLink" class="pace-link" href="/pace/" target="_blank" rel="noopener" hidden>
+      <span class="pace-link-title">Pace ↗</span>
+      <span class="pace-link-sub">Speed schedule · separate tool</span>
+    </a>
   </div>
 
   <div id="categoryRow" class="setup-row" hidden>
