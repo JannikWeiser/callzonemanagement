@@ -4030,6 +4030,26 @@ for Lead. Known limits: it uses the planned start order, not the clock (a round
 running late or a non-starter's empty interval doesn't move it), and it shows the
 first clash only. Tests: `test/jury-check.test.js` (fixture `boulder-two-courses`).
 
+### 6.58 While this device hosts the session, the main button shows the session
+
+**Reported live by the owner:** a TI didn't show on the wall. The wall tablet
+had been started with "Show sequence" (or a plain round link) - a LOCAL copy of
+the plan that looks exactly like the session but never asks the server for the
+plan or the TIs. With a session running there were two start buttons: the big
+"Show sequence" under the plan (local) and a small grey "Show this session" at
+the bottom of the session panel. **Decided with the user** (out of five ideas,
+"one is enough"): while this device hosts the session OF THE LOADED EVENT
+(`hostedSessionForLoadedEvent()`), the main button reads **"Show session <id>
+(all tablets)"** and opens the session board (the same path as "Show this
+session"; with unapplied edits it asks first - the board shows the plan as the
+tablets see it); the local playback stays reachable as a small link under it,
+"Show only on this device (not the session: no TIs, no plan changes)". Without a
+hosted session, or with a session of another event, the button is the plain
+"Show sequence" as before. `updateSequenceStartButton()` runs from
+`renderHostPanel()` (every host state/plan change) and after an event loads.
+Not covered (ideas not chosen): a hint on a wall that is not in the session, a
+tablet count per round on the JP page.
+
 ## 7. Explicitly out of scope (do not "fix" without asking)
 
 - **A visual bracket tree** for Speed elimination (like the PDF heat sheet

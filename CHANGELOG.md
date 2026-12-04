@@ -8,6 +8,11 @@ section number); this file is the *what happened, when* log.
 ## Unreleased
 
 ### Added
+- **"Show session <id> (all tablets)" instead of "Show sequence" while this
+  device hosts the session of the loaded event.** Reported live: a wall started
+  with "Show sequence" was a local copy and never showed a TI. The local
+  playback is now a small link under the button. See
+  [ARCHITECTURE.md §6.58](ARCHITECTURE.md#658-while-this-device-hosts-the-session-the-main-button-shows-the-session).
 - **JP form: warning when a Boulder TI clashes with the athlete's own schedule.**
   The start positions of results.info are one shared interval clock for the
   whole qualification, so the form compares the interval in which the slot

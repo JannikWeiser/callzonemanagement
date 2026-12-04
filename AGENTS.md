@@ -909,6 +909,13 @@ previously-reported problems:
   `renderBoard(lastRoundData)` for a paired entry. See
   [ARCHITECTURE.md §6.45](ARCHITECTURE.md#645-wall-display-rework-greenredgrey-cards-container-query-font-sizes-speed-lane-swap).
 
+- **Start button while hosting (6.58)** - while this device hosts the session of
+  the loaded event, `#watchSequence` opens the SESSION ("Show session <id> (all
+  tablets)") and the local playback is the small `#watchSequenceLocal` link. Don't
+  make the big button start a local copy again while a session runs - that is
+  how a wall ended up without TIs. See
+  [ARCHITECTURE.md §6.58](ARCHITECTURE.md#658-while-this-device-hosts-the-session-the-main-button-shows-the-session).
+
 - **TI clash warning (6.57)** - `tiScheduleClash()` in the JP form compares the
   interval in which a Boulder TI slot passes its boulder with the athlete's own
   starts on the other boulders (results.info positions = one interval clock for

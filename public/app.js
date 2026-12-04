@@ -25,6 +25,7 @@ const el = {
   addTrainingToSequence: document.getElementById("addTrainingToSequence"),
   showNextPreview: document.getElementById("showNextPreview"),
   watchSequence: document.getElementById("watchSequence"),
+  watchSequenceLocal: document.getElementById("watchSequenceLocal"),
   setup: document.getElementById("setup"),
   board: document.getElementById("board"),
   controller: document.getElementById("controller"),
@@ -853,7 +854,21 @@ function populateRounds(eventData, host, eventId) {
     renderSequenceBuilder();
   };
 
+  // While this device hosts the session of this event, the main button shows
+  // the SESSION (what every tablet sees, with TIs and plan changes) and the
+  // local playback is the small link under it (6.58).
   el.watchSequence.onclick = () => {
+    if (hostedSessionForLoadedEvent()) {
+      if (!el.sessionDirty.hidden && !confirm("Your changes to the plan are not applied to the tablets yet. Show the session as the tablets see it now?")) return;
+      el.openSessionBoard.click();
+      return;
+    }
+    watchLocalSequence();
+  };
+  el.watchSequenceLocal.onclick = watchLocalSequence;
+  updateSequenceStartButton();
+
+  function watchLocalSequence() {
     if (!sequenceBuilder.length) {
       showError("Add at least one round to the sequence.");
       return;
@@ -4766,8 +4781,26 @@ async function restoreHostSession() {
   }
 }
 
+// The session this device hosts, if it belongs to the event loaded on the setup
+// screen (a session of another event has nothing to do with this plan).
+function hostedSessionForLoadedEvent() {
+  const plan = hostSession?.plan;
+  if (!plan || !loadedEvent) return null;
+  return loadedEvent.host === plan.host && String(loadedEvent.eventId) === String(plan.eventId) ? hostSession : null;
+}
+
+// "Show sequence" vs "Show session ... (all tablets)" (6.58): reported live - with
+// a session running, "Show sequence" still started a LOCAL copy of the plan, a
+// tablet that looked like the session but never got a TI.
+function updateSequenceStartButton() {
+  const sess = hostedSessionForLoadedEvent();
+  el.watchSequence.textContent = sess ? `Show session ${sess.id} (all tablets)` : "Show sequence";
+  el.watchSequenceLocal.hidden = !sess;
+}
+
 function renderHostPanel() {
   const hosting = !!hostSession;
+  updateSequenceStartButton();
   el.sessionHostState.hidden = !hosting;
   el.sessionCreateRow.hidden = hosting;
   el.sessionLoginRow.hidden = hosting;

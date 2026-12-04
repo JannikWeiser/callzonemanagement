@@ -363,6 +363,7 @@ siehe AGENTS.md §3/§4) und Boulder mit Gruppen `13709` (Event 1594).
 | S-51 | Passwort/Host-Key im Netzwerk-Tab der **Zuschauer-Tablets** | kommen in keiner Antwort an Zuschauer vor | ✔ (automatisch) |
 | S-52 | Stand-alone Training-Modus | „Shared session“-Bereich ist ausgeblendet (ein Training als **Eintrag** der Sequence/Sitzung: siehe 2.7) | ✔ |
 | S-53 | Plan mit 51 Einträgen / 6 Spalten per API | `400` | ✔ (automatisch) |
+| S-55 | Sequence-Modus: Sitzung anlegen (Event 1593) | Hauptknopf heißt „Show session <id> (all tablets)“ und öffnet die Sitzung (Statuszeile „· Session <id>“); darunter der Link „Show only on this device …“ → lokale Ansicht ohne Sitzung; nach „Stop hosting on this device“ wieder „Show sequence“ ohne Link; mit nicht übernommenen Änderungen fragt der Knopf vorher nach | ✔ (Rückfrage bei Änderungen nicht geklickt) |
 | S-54 | Sitzungs-QR-Code mit echtem Handy scannen | öffnet das Board | ○ |
 
 ---

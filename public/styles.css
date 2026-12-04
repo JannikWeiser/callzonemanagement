@@ -102,6 +102,25 @@ h1 {
   max-width: 560px;
 }
 
+/* "Show sequence" / "Show session ... (all tablets)" and, while this device hosts
+   the session of the loaded event, the small local alternative under it (6.58). */
+.sequence-start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+button.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-align: left;
+}
+
 .sequence-label {
   font-size: 0.85rem;
   color: var(--muted);
