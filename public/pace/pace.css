@@ -91,6 +91,7 @@ details.more summary { cursor: pointer; color: var(--muted); }
 .display {
   --lvl: var(--ok); --lvl-soft: var(--ok-soft);
   height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas: "top" "ath" "center" "bar" "foot"; grid-template-columns: minmax(0, 1fr);
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: linear-gradient(var(--lvl-soft), var(--bg) 70%);
   gap: 8px; overflow: hidden;
@@ -101,9 +102,11 @@ details.more summary { cursor: pointer; color: var(--muted); }
 .display.alarm { --lvl: var(--danger); --lvl-fill: var(--danger-fill); --lvl-soft: var(--danger-soft); }
 .display.neutral { --lvl: var(--muted); --lvl-soft: var(--surface-2); }
 
-.d-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.d-label { font-size: clamp(18px, 4.2vmin, 40px); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.d-heat { font-size: clamp(15px, 3.4vmin, 32px); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.d-top { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.d-title { text-align: center; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px; }
+.d-full { justify-self: end; display: inline-flex; align-items: center; justify-content: center; }
+.d-label { font-size: clamp(16px, 4vmin, 36px); font-weight: 700; overflow-wrap: anywhere; }
+.d-heat { font-size: clamp(15px, 3.4vmin, 32px); color: var(--accent); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .d-center { min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
 .d-dev { font-size: clamp(48px, min(24vmin, 19vw), 260px); font-weight: 800; line-height: 1; color: var(--lvl); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .d-state { font-size: clamp(15px, 3.6vmin, 34px); color: var(--text); text-align: center; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -139,7 +142,11 @@ details.more summary { cursor: pointer; color: var(--muted); }
 .display > * { min-width: 0; }
 
 /* Athleten im laufenden Heat - Lane-Buchstabe als gelbes Schild wie in Callzone */
-.d-athletes { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: clamp(18px, 5vmin, 46px); font-weight: 800; line-height: 1.15; }
-.d-athletes .ath { display: inline-flex; align-items: center; gap: .4em; min-width: 0; overflow-wrap: anywhere; }
+/* Immer nebeneinander (A | B bzw. A-D), mittig, auch hochkant am Handy. */
+.d-athletes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px 16px; justify-items: center; align-items: start; text-align: center; font-size: clamp(18px, min(7.5vmin, 5.4vw), 80px); font-weight: 800; line-height: 1.12; margin-top: 2px; }
+.d-athletes .ath { display: flex; flex-direction: column; align-items: center; gap: .15em; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.d-athletes .ath-empty { grid-column: 1 / -1; }
 .d-athletes .lane { background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 0 .35em; font-size: .8em; line-height: 1.35; }
 .d-athletes .ath-empty { color: var(--muted); font-weight: 600; font-size: .7em; }
+
+.d-top { grid-area: top; } .d-athletes { grid-area: ath; } .d-center { grid-area: center; } .bar { grid-area: bar; } .d-foot { grid-area: foot; }

@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0f1215">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Pace – Speed-Zeitplan</title>
   <link rel="stylesheet" href="pace.css">
 </head>
@@ -108,11 +111,14 @@
 
 <!-- ================================ Anzeige ================================ -->
 <main id="display" class="display" hidden>
-  <div id="dAthletes" class="d-athletes"></div>
   <header class="d-top">
-    <div id="dLabel" class="d-label"></div>
-    <div id="dHeat" class="d-heat"></div>
+    <span class="d-spacer"></span>
+    <div class="d-title"><span id="dLabel" class="d-label"></span><span id="dHeat" class="d-heat"></span></div>
+    <button id="dFull" class="btn sm ghost icon d-full" aria-label="Vollbild" title="Vollbild" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="dFullIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
   </header>
+  <div id="dAthletes" class="d-athletes"></div>
   <div class="d-center">
     <div id="dDev" class="d-dev">–</div>
     <div id="dState" class="d-state"></div>

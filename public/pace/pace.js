@@ -521,8 +521,15 @@
     return C.stageProgress(r, b.stage);
   }
 
+  // Pro Plan (nicht nur pro Event), damit ein geaenderter Plan nicht alte Werte erbt.
+  function planSig() {
+    const str = JSON.stringify([plan.host, plan.eventId, plan.day, plan.blocks]);
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
   function storeKey(kind, extra) {
-    return `pace:${kind}:${plan.host}:${plan.eventId}:${plan.day}${extra != null ? `:${extra}` : ""}`;
+    return `pace:${kind}:${planSig()}${extra != null ? `:${extra}` : ""}`;
   }
 
   function mmss(ms) {
@@ -600,7 +607,7 @@
       return;
     }
     for (const a of list) {
-      const span = document.createElement("span");
+      const span = document.createElement("div");
       span.className = "ath";
       const lane = document.createElement("b");
       lane.className = "lane";
@@ -632,6 +639,32 @@
     if (ev.deviation < 0) return "hinter dem Plan";
     return "im Plan";
   }
+
+  // Vollbild (Fullscreen-API; auf dem iPhone nicht verfuegbar - dort die Seite
+  // zum Home-Bildschirm hinzufuegen, dann laeuft sie ohne Browserleiste).
+  const fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  $("dFull").hidden = !fsEnabled;
+  $("dFull").addEventListener("click", async () => {
+    try {
+      if (fsElement()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        const el = document.documentElement;
+        await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      }
+    } catch {
+      /* abgelehnt - einfach normal weiter */
+    }
+  });
+  function onFsChange() {
+    const on = !!fsElement();
+    $("dFullIcon").setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+    $("dFull").setAttribute("aria-label", on ? "Vollbild beenden" : "Vollbild");
+    $("dFull").title = on ? "Vollbild beenden" : "Vollbild";
+    if (on) requestWakeLock();
+  }
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
 
   $("dEdit").addEventListener("click", async () => {
     location.hash = `edit&p=${await C.encodePlan(plan)}`;
