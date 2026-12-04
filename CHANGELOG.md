@@ -7,6 +7,16 @@ section number); this file is the *what happened, when* log.
 
 ## Unreleased
 
+### Added
+- **JP form: warning when a Boulder TI clashes with the athlete's own schedule.**
+  The start positions of results.info are one shared interval clock for the
+  whole qualification, so the form compares the interval in which the slot
+  passes the chosen boulder with the athlete's own starts on every other
+  boulder (also the other course of a two-course round, which the TI-Rechner
+  treats separately). Same interval or no rest in between → a warning; nothing
+  is blocked or calculated, the position still comes from the TI-Rechner. See
+  [ARCHITECTURE.md §6.57](ARCHITECTURE.md#657-jp-form-warns-when-a-boulder-ti-slot-clashes-with-the-athletes-own-schedule).
+
 ### Changed
 - **Wall text fills the screen (or a Split View column), one fixed size.** The
   page sets the largest text size at which a line of 15 name characters plus

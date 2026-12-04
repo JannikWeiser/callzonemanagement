@@ -3990,6 +3990,46 @@ cannot show a PDF inline). The About links open it in the SAME window (no
 site and goes to `/` otherwise (a link opened directly). Don't link the PDFs
 directly from the app again.
 
+### 6.57 JP form warns when a Boulder TI slot clashes with the athlete's own schedule
+
+**Asked by the owner:** any athlete can get a TI at any time - is there a check
+that notices when the re-climb can't work, e.g. because the athlete is due on
+another boulder at that moment? And with two courses (A1-A3 / B1-B2) the athlete
+climbs again in course A and only much later in course B - is that handled?
+
+**Verified against real data (round `13711`, `boulder_one_group_ifsc_2026_two_courses`):**
+the `route_start_positions` of a Boulder qualification are ONE shared interval
+clock for the whole round, across both courses: 103 KANT = A1 3, A2 5, A3 7, B1 23,
+B2 25; the course-B-first group starts at B1 3 and comes to A1 at 19. So
+results.info does carry the full schedule of every athlete. The courses were
+already separate blocks in the JP form (`juryScopesFor()` via
+`collectRouteGroups()`/`groupRoutesByCoursePrefix()`, 6.6): gaps and the TI athlete
+are drawn on the boulders of the TI's course only, "has a result on n of 3
+boulders" counts that course, the start position is the position on that course's
+first boulder; the other course is untouched and the athlete climbs there at his
+normal place (verified on the wall with a simulated interval 23).
+
+**The check (`tiScheduleClash()`, JP form only, a WARNING, never a block and
+never a calculation of the position - that stays with the TI-Rechner, 6.51):**
+the slot passes the TI boulder in the interval of the athlete it stands in front
+of on that boulder, plus one interval per earlier gap of the block in front of
+that athlete (all TIs of the block with a gap of their own, done ones included -
+a passed gap still delayed everybody behind it); a TI "at the end of the start
+list" comes right after the last athlete on that boulder at the earliest; a TI
+that uses another one's slot is checked at that slot. The athlete's own starts on
+every OTHER boulder are compared with it (his own boulders of the same block move
+with the earlier gaps, the other course never does). Same interval, or closer
+than one rotation step (climb + rest = 2 positions in the usual formats, taken
+from the athlete's own positions) → "⚠ Check: ... is also due on Boulder B2 ...".
+The realistic case: a course-A-first athlete whose TI goes "end of the start
+list" on course A - course A ends in the same interval in which he finishes
+course B. Inside one course the TI-Rechner's answers never trigger it (tested),
+so a warning there means a mistyped position. Off for Boulder finals
+(`isBoulderFinalRound()`: the positions are not a rest-interval clock there) and
+for Lead. Known limits: it uses the planned start order, not the clock (a round
+running late or a non-starter's empty interval doesn't move it), and it shows the
+first clash only. Tests: `test/jury-check.test.js` (fixture `boulder-two-courses`).
+
 ## 7. Explicitly out of scope (do not "fix" without asking)
 
 - **A visual bracket tree** for Speed elimination (like the PDF heat sheet

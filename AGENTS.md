@@ -909,6 +909,14 @@ previously-reported problems:
   `renderBoard(lastRoundData)` for a paired entry. See
   [ARCHITECTURE.md §6.45](ARCHITECTURE.md#645-wall-display-rework-greenredgrey-cards-container-query-font-sizes-speed-lane-swap).
 
+- **TI clash warning (6.57)** - `tiScheduleClash()` in the JP form compares the
+  interval in which a Boulder TI slot passes its boulder with the athlete's own
+  starts on the other boulders (results.info positions = one interval clock for
+  the round, verified on 13711, also across two courses). A warning only - never
+  block "Add TI" and never turn it into a position calculation (6.51: the
+  TI-Rechner calculates). Off for Boulder finals and Lead. See
+  [ARCHITECTURE.md §6.57](ARCHITECTURE.md#657-jp-form-warns-when-a-boulder-ti-slot-clashes-with-the-athletes-own-schedule).
+
 - **Guides in a viewer page (6.56)** - the "About" links open `guide.html` (a
   "← Back to Callzone" bar + the PDF), never the bare PDF: a PDF in a kiosk browser
   or home-screen app has no way back. See

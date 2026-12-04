@@ -112,6 +112,17 @@ Training/Steuer-Link.
 | Training-Einträge | Schlüssel `training:<id>`, nur ein Training pro Runde, dieselbe Runde darf **zusätzlich** als echte Runde im Plan stehen, nie in Split View, Auswirkung auf Tablets wie bei jedem Eintrag |
 | TI-Überlagerung (`applyTechnicalIncidents`) | TI vor einem Wartenden / vor NEXT / vor dem Athleten am Wand, am Ende der Startliste (nur wenn das Ende sichtbar ist; nach beendeter Runde → CLIMBING), mehrere TIs in Anlage-Reihenfolge, ohne TI/erledigt/andere Route/unbekannter Athlet → dasselbe Lane-Objekt, nichts wird verändert, „überholt“ (Athlet davor hat gestartet) und „läuft gerade“ (Re-Start wird bewertet) werden nicht gezeichnet, Warteliste bleibt bei 6, Runde ohne Startathleten |
 
+`test/jury-check.test.js` – Zeitkonflikt-Prüfung des JP-Formulars (`tiScheduleClash`, echte 2-Kurs-Runde `13711`):
+
+| Test | Prüft |
+|---|---|
+| Blöcke | bei 2 Kursen sind die Blöcke A1–A3 und B1–B2, nicht alle 5 Boulder |
+| TI-Rechner-Antworten | Positionen nach der TI-Rechner-Formel innerhalb eines Kurses → keine Warnung |
+| Tippfehler | Position ohne Ruhe-Intervall zum eigenen nächsten Boulder → Warnung |
+| Ende der Startliste | Ende von Kurs A trifft den eigenen B2-Start (und umgekehrt) → Warnung |
+| Frühere Lücken | verschieben den Slot und die eigenen Boulder desselben Kurses, nie den anderen Kurs |
+| Slot mitnutzen | wird am Slot des anderen TI geprüft |
+
 `test/sessions.test.js` – Server-API:
 
 | Test | Prüft |
@@ -340,6 +351,8 @@ siehe AGENTS.md §3/§4) und Boulder mit Gruppen `13709` (Event 1594).
 | TI-49 | Startposition des TI-Athleten selbst eintippen | Warnung „that is the athlete himself, check the start position.“, „Add TI“ gesperrt | ✔ |
 | TI-50 | Overlay-Zufallstest (3000 Läufe: Lead/Boulder, reuse, erledigt, überholt) | echte Athleten bleiben vollständig und in Reihenfolge, TI-Athlet nur auf seinem Boulder, nie ein erledigter TI, kein leerer Platz am Listenende | ✔ (Unit-Test) |
 | TI-51 | Slot, den ein TI frei hält, auf der Wand (`13712`: #201 an Boulder 5 vor #208, #202 an Boulder 4 vor #212) | auf Boulder 1–3 steht an der Stelle „TI: no athlete“ (kursiv, blau umrandet); vor dem Athleten auf der NEXT-Karte wird die Karte selbst zum Hinweis, sonst eine Zeile in der Warteliste; ein leeres Feld der Lane bleibt „—“ | ✔ |
+| TI-52 | Zeitkonflikt im JP-Formular (`13711`, 2 Kurse): #118 an Boulder A3, „No gap needed (end of the start list)“ | Warnung „⚠ Check: … is also due on Boulder B2 one interval before this slot …“ (Kurs A endet in Intervall 40, #118 klettert B2 in Intervall 40); „Add TI“ bleibt möglich | ✔ |
+| TI-53 | Dasselbe mit der TI-Rechner-Antwort „vor Startposition 24“ und Anzeige | keine Warnung; Wand (simuliert bis Intervall 23): A1 „TI: no athlete“ als NEXT, A2 Lücke vor #124, A3 #118 (TI) vor #124, Kurs B unverändert (#118 erst später auf B1/B2) | ✔ |
 | TI-21 | Echter Ablauf in results.info (Wiederholung wirklich eintragen) | Verhalten von `active`/`restarted` beobachten; ggf. automatisches Ende nachrüsten (siehe ARCHITECTURE §6.48) | ○ |
 
 ### 2.6 Sicherheit und Robustheit

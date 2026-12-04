@@ -123,6 +123,7 @@ const el = {
   juryPosRow: document.getElementById("juryPosRow"),
   juryPos: document.getElementById("juryPos"),
   juryPosInfo: document.getElementById("juryPosInfo"),
+  juryClash: document.getElementById("juryClash"),
   juryReuseRow: document.getElementById("juryReuseRow"),
   juryReuse: document.getElementById("juryReuse"),
   juryPreview: document.getElementById("juryPreview"),
@@ -5686,6 +5687,64 @@ function juryAnchor(round, scope) {
   return { end: true, last: ordered.length ? ordered[ordered.length - 1].position : 0 };
 }
 
+// A plausibility check for the JP form (6.57) - NOT a TI calculation, the
+// TI-Rechner calculates (6.51). In a Boulder qualification the start positions
+// of results.info are one shared interval clock for the whole round (fixture
+// 13711, two courses: an athlete's A1/A2/A3/B1/B2 = p, p+2, p+4, p+20, p+22). A
+// slot in front of athlete X passes boulder `routeId` in X's interval there,
+// one interval later for every earlier gap of the block in front of X; a slot
+// at the end of the start list comes after the last athlete there at the
+// earliest. When the athlete's own start on ANOTHER boulder falls into that
+// interval or the one right next to it (no rest interval), he would have to be
+// in two places. The TI-Rechner treats two courses separately and can't see
+// this. `gapAnchorIds` = the athletes the block's other TIs with a gap of their
+// own stand in front of; `newGap` = this TI leaves a new gap at Boulder 1
+// (false for "end of the start list" and for a TI that uses another one's slot -
+// then that owner is in `gapAnchorIds` and the slot is the owner's gap).
+// Returns the first clash { routeId, own, slot, end } or null.
+function tiScheduleClash(round, blockRoutes, athleteId, routeId, beforeAthleteId, gapAnchorIds = [], newGap = true) {
+  const list = round.startlist ?? [];
+  const posOf = (a, rid) => a?.route_start_positions?.find((p) => p.route_id === rid)?.position ?? null;
+  const byId = (id) => list.find((a) => String(a.athlete_id) === String(id)) ?? null;
+  const athlete = byId(athleteId);
+  if (!athlete || !blockRoutes.length) return null;
+  const first = blockRoutes[0].id;
+  const inBlock = new Set(blockRoutes.map((r) => r.id));
+  // one rotation step of this round (climb + rest = 2 in the usual formats)
+  const steps = [];
+  for (let i = 1; i < blockRoutes.length; i++) {
+    const a = posOf(athlete, blockRoutes[i - 1].id);
+    const b = posOf(athlete, blockRoutes[i].id);
+    if (a != null && b != null && b > a) steps.push(b - a);
+  }
+  const step = steps.length ? Math.min(...steps) : 2;
+  const gapsAt = gapAnchorIds.map((id) => posOf(byId(id), first)).filter((p) => p != null);
+  const delay = (firstPos) => gapsAt.filter((p) => p <= firstPos).length;
+  const anchor = beforeAthleteId != null ? byId(beforeAthleteId) : null;
+  const anchorFirst = anchor ? posOf(anchor, first) : null;
+  let slot;
+  if (anchor) {
+    const onRoute = posOf(anchor, routeId);
+    if (anchorFirst == null || onRoute == null) return null;
+    slot = onRoute + delay(anchorFirst) - (newGap ? 0 : 1);
+  } else {
+    const onRoute = list.map((a) => posOf(a, routeId)).filter((p) => p != null);
+    if (!onRoute.length) return null;
+    slot = Math.max(...onRoute) + 1 + gapsAt.length;
+  }
+  const ownFirst = posOf(athlete, first);
+  for (const p of athlete.route_start_positions ?? []) {
+    if (p.route_id === routeId || p.position == null) continue;
+    let own = p.position;
+    // the gaps of this block move his own later boulders of the block, never the other course
+    if (inBlock.has(p.route_id) && ownFirst != null) {
+      own += delay(ownFirst) + (newGap && anchorFirst != null && ownFirst >= anchorFirst ? 1 : 0);
+    }
+    if (Math.abs(own - slot) < step) return { routeId: p.route_id, own, slot, end: !anchor };
+  }
+  return null;
+}
+
 // The other TIs of this block a Boulder TI can use the free slot of.
 function juryReuseOwners(round, scope, boulderRouteId) {
   const j = juryState;
@@ -5805,6 +5864,29 @@ function updateJuryForm() {
 
   // the sentence that says what gets saved, and whether it can be saved
   const route = scope?.routes[juryBoulderIndex()];
+
+  // is the athlete due on another boulder when the slot comes? (6.57, a warning only)
+  let clashMsg = "";
+  const selfAnchor = anchor?.athlete && athleteId && String(anchor.athlete.athlete_id) === athleteId;
+  const placed = mode === "end" || (mode === "pos" && anchor && !selfAnchor) || (mode === "reuse" && owner);
+  if (boulder && athlete && scope && route && placed && !isBoulderFinalRound(round)) {
+    const before = mode === "reuse" ? owner.beforeAthleteId : mode === "pos" && !anchor.end ? anchor.athlete.athlete_id : null;
+    const gaps = j.ti
+      .filter((t) => t.id !== j.editing && t.roundId === String(round.id) && t.reuseOf == null && t.beforeAthleteId != null && jurySameRoutes(t, scope))
+      .map((t) => t.beforeAthleteId);
+    const clash = tiScheduleClash(round, scope.routes, athlete.athlete_id, route.id, before, gaps, mode === "pos" && before != null);
+    if (clash) {
+      const allRoutes = collectRouteGroups(round).flatMap((g) => g.routes);
+      const other = allRoutes.find((r) => r.id === clash.routeId);
+      const when = clash.own === clash.slot ? "in the same interval as this slot" : clash.own < clash.slot ? "one interval before this slot, no rest in between" : "one interval after this slot, no rest in between";
+      clashMsg =
+        `⚠ Check: ${juryAthleteLabel(athlete)} is also due on ${prefix} ${other?.name ?? "?"} ${when}` +
+        `${clash.end ? ", if the slot comes right after the last athlete of the start list" : ""} (start order in results.info). ` +
+        `An athlete can't be on two boulders at once - check the TI-Rechner's result (with two courses it only knows the affected course) and decide with the jury president.`;
+    }
+  }
+  el.juryClash.textContent = clashMsg;
+  el.juryClash.hidden = !clashMsg;
   const who = athlete ? juryAthleteLabel(athlete) : "";
   const where = boulder && route ? `on ${prefix} ${route.name}` : scope ? `on ${scope.label}` : "";
   const target = mode === "pos" && anchor && !anchor.end ? `in front of ${juryAthleteLabel(anchor.athlete)}` : "at the end of the start list";
