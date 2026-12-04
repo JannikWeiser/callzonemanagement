@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f1215">
+  <title>Pace – Speed-Zeitplan</title>
+  <link rel="stylesheet" href="pace.css">
+</head>
+<body>
+
+<!-- ============================== Einrichtung ============================== -->
+<main id="setup" class="setup" hidden>
+  <header class="setup-head">
+    <h1>Pace</h1>
+    <p class="muted">Zeitplan-Abgleich für Speed-Wettkämpfe. Daten live von results.info.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Event</h2>
+    <div class="row">
+      <label>Server
+        <select id="host">
+          <option value="prod">dav.results.info</option>
+          <option value="ifsc">ifsc.results.info</option>
+          <option value="fasi">fasi.results.info</option>
+          <option value="usac">usac.results.info</option>
+          <option value="saccas">sac-cas.results.info</option>
+          <option value="stage">dav-stage.results.info (Test)</option>
+        </select>
+      </label>
+      <label>Event-ID
+        <input id="eventId" inputmode="numeric" pattern="\d*" placeholder="z. B. 2101">
+      </label>
+      <button id="loadEvent" class="btn primary">Laden</button>
+    </div>
+    <p id="eventStatus" class="muted"></p>
+  </section>
+
+  <section class="card" id="catCard" hidden>
+    <h2>2. Kategorien</h2>
+    <p class="muted">Auswählen und in die Reihenfolge des Tages bringen.</p>
+    <ul id="catList" class="cat-list"></ul>
+  </section>
+
+  <section class="card" id="optCard" hidden>
+    <h2>3. Ablauf und Zeiten</h2>
+    <div class="grid">
+      <label>Datum <input id="day" type="date"></label>
+      <label>Beginn <input id="startTime" type="time" value="09:00"></label>
+      <label class="check"><input id="withTraining" type="checkbox" checked> Training (Quali-Format) vor der Quali</label>
+      <label>Präsentation
+        <select id="presBefore">
+          <option value="Small Final">vor dem kleinen Finale</option>
+          <option value="1/2">vor dem Halbfinale</option>
+          <option value="Final">vor dem Finale</option>
+          <option value="none">keine</option>
+        </select>
+      </label>
+      <label>Dauer Präsentation (min) <input id="presMin" type="number" min="0" step="1" value="5"></label>
+      <label>Medal Races
+        <select id="medal">
+          <option value="perCat">je Kategorie (kl. Finale, Finale, kl. Finale, Finale)</option>
+          <option value="grouped">zusammen (alle kl. Finale, dann alle Finale)</option>
+        </select>
+      </label>
+    </div>
+    <h3>Dauer pro Heat (Sekunden)</h3>
+    <div class="grid">
+      <label>Training <input id="durTraining" type="number" min="1" step="5" value="60"></label>
+      <label>Qualifikation <input id="durQuali" type="number" min="1" step="5" value="90"></label>
+      <label>Finale <input id="durFinal" type="number" min="1" step="5" value="120"></label>
+    </div>
+    <h3>Farben bei Verzug (Sekunden)</h3>
+    <div class="grid">
+      <label>Gelb ab <input id="warn" type="number" min="0" step="5" value="30"></label>
+      <label>Rot ab <input id="alarm" type="number" min="0" step="5" value="60"></label>
+    </div>
+    <button id="generate" class="btn primary">Ablauf erzeugen</button>
+    <p id="genStatus" class="muted"></p>
+  </section>
+
+  <section class="card" id="planCard" hidden>
+    <h2>4. Ablauf prüfen</h2>
+    <p class="muted">Heats und feste Startzeiten können angepasst werden. Eine feste Startzeit (z. B. Finale 15:00) setzt den Plan an dieser Stelle neu an.</p>
+    <div class="table-wrap">
+      <table class="plan">
+        <thead><tr><th>Block</th><th>Heats</th><th>Fest</th><th>Soll</th><th></th></tr></thead>
+        <tbody id="planBody"></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button id="addBreak" class="btn">+ Pause / Präsentation</button>
+      <span id="planEnd" class="muted"></span>
+    </div>
+    <details class="more">
+      <summary>Training-Zähler aus einer Callzone-Sitzung</summary>
+      <p class="muted">Leer lassen, wenn das Training mit dem normalen Callzone-Training (oder hier in Pace) weitergeschaltet wird. Läuft das Training als Schritt einer Callzone-Sitzung, hier deren Sitzungs-ID eintragen (aus dem Link <code>?s=…</code>).</p>
+      <label>Sitzungs-ID <input id="czSession" placeholder="optional"></label>
+    </details>
+    <div class="row">
+      <button id="openDisplay" class="btn primary">Anzeige öffnen</button>
+      <button id="openShare" class="btn">Link teilen</button>
+    </div>
+  </section>
+</main>
+
+<!-- ================================ Anzeige ================================ -->
+<main id="display" class="display" hidden>
+  <header class="d-top">
+    <div id="dLabel" class="d-label"></div>
+    <div id="dHeat" class="d-heat"></div>
+  </header>
+  <div class="d-center">
+    <div id="dDev" class="d-dev">–</div>
+    <div id="dState" class="d-state"></div>
+  </div>
+  <div class="bar" aria-hidden="true">
+    <div class="bar-track">
+      <div id="barFill" class="bar-fill"></div>
+      <div class="bar-mid"></div>
+    </div>
+    <div class="bar-scale"><span id="scaleL">−10 min</span><span>im Plan</span><span id="scaleR">+10 min</span></div>
+  </div>
+  <footer class="d-foot">
+    <span id="dNext" class="d-next"></span>
+    <span id="dEnd" class="d-end"></span>
+    <span class="d-tools">
+      <span id="trainCtl" class="train-ctl" hidden>
+        <button id="trainBack" class="btn sm" aria-label="Training zurück">‹</button>
+        <button id="trainNext" class="btn sm" aria-label="Training weiter">Heat ›</button>
+      </span>
+      <span id="dStatus" class="d-status" title="Datenstand"></span>
+      <button id="dShare" class="btn sm ghost">Link</button>
+      <button id="dEdit" class="btn sm ghost" aria-label="Plan bearbeiten">Plan</button>
+    </span>
+  </footer>
+</main>
+
+<!-- ============================== Link teilen ============================== -->
+<div id="share" class="overlay" hidden>
+  <div class="sheet">
+    <h2>Link zur Anzeige</h2>
+    <p class="muted">Der komplette Plan steckt im Link. Nach einer Änderung den neuen Link verteilen.</p>
+    <div id="qr" class="qr"></div>
+    <div class="row">
+      <input id="shareUrl" readonly>
+      <button id="copyUrl" class="btn">Kopieren</button>
+    </div>
+    <button id="closeShare" class="btn primary">Schließen</button>
+  </div>
+</div>
+
+<script src="/qrcode.js"></script>
+<script src="pace-core.js"></script>
+<script src="pace.js"></script>
+</body>
+</html>
