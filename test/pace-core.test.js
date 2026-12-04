@@ -236,3 +236,18 @@ test("Link fuer einen ganzen Tag bleibt kurz genug fuer einen QR-Code", async ()
   assert.ok(link.length < 1500, `Link ${link.length} Zeichen`);
   assert.deepEqual(await C.decodePlan(link), plan);
 });
+
+test("Athleten im Heat: Quali je Lane, Finale aus dem Heat, offene Paarung leer", () => {
+  const q = fixture("speed-quali.json");
+  const quali = C.heatAthletes(q, { t: "quali" }, 0);
+  assert.deepEqual(quali.map((a) => a.lane), ["A", "B"]);
+  assert.equal(quali[0].name, "CURIE Paul");
+  assert.notEqual(quali[1].name, quali[0].name);
+  const f = fixture("speed-final.json");
+  const heat = C.heatAthletes(f, { t: "stage", stage: "1/4" }, 0);
+  assert.equal(heat.length, 2);
+  assert.deepEqual(heat.map((a) => a.lane), ["A", "B"]);
+  assert.ok(heat.every((a) => a.name === a.name.split(" ")[0].toUpperCase() + a.name.slice(a.name.indexOf(" "))));
+  assert.deepEqual(C.heatAthletes(f, { t: "stage", stage: "1/2" }, 0), []);
+  assert.deepEqual(C.heatAthletes(q, { t: "break" }, 0), []);
+});

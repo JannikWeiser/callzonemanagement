@@ -125,6 +125,34 @@
     return { known: true, total, done, complete: (total ?? 0) > 0 && (index ?? 0) >= total };
   }
 
+  // ------------------------------------------------- Athleten im Heat -----
+
+  // "NACHNAME Vorname" wie auf den Callzone-Karten.
+  function athleteName(a) {
+    if (!a) return "";
+    const n = `${(a.lastname ?? "").toUpperCase()} ${a.firstname ?? ""}`.trim();
+    return n || a.name || "";
+  }
+
+  // Wer im Heat mit dem 0-basierten Index `index` startet, je Lane:
+  // [{ lane: "A", name }]. Quali/Training: Position index+1 auf jeder Lane
+  // (gleichzeitig, siehe qualiHeatCount). Finale: die Athleten des Heats der
+  // Stufe; leer, solange die Paarung noch nicht feststeht.
+  function heatAthletes(round, block, index) {
+    if (!round || !block || block.t === "break" || index == null || index < 0) return [];
+    if (block.t === "stage") {
+      const stage = (round.speed_elimination_stages ?? []).find((s) => s.stage_name === block.stage);
+      const heat = stage?.heats?.[index];
+      return (heat?.athletes ?? [])
+        .map((a) => ({ lane: a.route_name ?? "", name: athleteName(a) }))
+        .sort((x, y) => x.lane.localeCompare(y.lane));
+    }
+    return [...(round.routes ?? [])]
+      .sort((x, y) => String(x.name).localeCompare(String(y.name)))
+      .map((route) => ({ lane: String(route.name ?? ""), name: athleteName(orderedAthletesForRoute(round, route)[index]) }))
+      .filter((x) => x.name);
+  }
+
   // ------------------------------------------------------- Finalbaum ------
 
   // Quote nach Regelwerk Anhang B 2.3. Speed-4-Baeume unter 16 sind im
@@ -446,6 +474,8 @@
     heatIsDone,
     finalQuota,
     finalStages,
+    heatAthletes,
+    athleteName,
     generateBlocks,
     blockLabel,
     buildSchedule,

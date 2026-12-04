@@ -1,26 +1,31 @@
-/* ===== Design-System Teal – Tokens (Auszug, Stand 2026-11-22) ===== */
+/* ===== Farben wie Callzone Management (public/styles.css): dunkel, Amber-Akzent,
+   Gruen = gut/vor dem Plan, Rot = Verzug. Bewusst nur dunkel, wie Callzone. ===== */
 :root {
-  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #f0f2f5; --border: #e1e4e8;
-  --border-input: #878f9a; --text: #16191d; --muted: #646b75;
-  --accent: #0f766e; --accent-hover: #0b5f58; --accent-soft: #e3f3f1; --on-accent: #ffffff;
-  --ok: #15803d; --ok-soft: #dcfce7; --warn: #b45309; --warn-soft: #fef3c7;
-  --danger: #c0352b; --danger-soft: #fbe9e7; --overlay: rgba(8, 10, 12, .55);
-  --radius-sm: 8px; --radius: 10px; --radius-lg: 14px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
-  --control-h: 40px;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1215; --surface: #171b20; --surface-2: #1e242b; --border: #2a3139;
-    --border-input: #636c77; --text: #e8ebef; --muted: #9aa3ad;
-    --accent: #2bb3a5; --accent-hover: #3cc7b8; --accent-soft: #143430; --on-accent: #06201d;
-    --ok: #4cc47f; --ok-soft: #10301c; --warn: #e0a84a; --warn-soft: #3a2a07;
-    --danger: #f0776c; --danger-soft: #3a1d1a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-    color-scheme: dark;
-  }
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #1a1d24;          /* Callzone --panel */
+  --surface-2: #232733;        /* Callzone --panel-2 */
+  --border: #333846;
+  --border-input: #333846;
+  --text: #f4f5f7;
+  --muted: #8b93a3;
+  --accent: #ffb020;           /* Gelb/Amber */
+  --accent-hover: #ffc04d;
+  --accent-soft: rgba(255, 176, 32, .14);
+  --on-accent: #1a1305;        /* Schwarz auf Gelb */
+  --ok: #34d36b;               /* Callzone --go */
+  --ok-text: #052e14;
+  --ok-soft: rgba(52, 211, 107, .14);
+  --warn: #ffb020;
+  --warn-soft: rgba(255, 176, 32, .16);
+  --danger: #ff5f5f;           /* Text auf dunkel */
+  --danger-fill: #d92d2d;      /* Callzone --next */
+  --danger-soft: rgba(217, 45, 45, .22);
+  --overlay: rgba(0, 0, 0, .65);
+  --radius-sm: 10px; --radius: 14px; --radius-lg: 16px;
+  --shadow: none;
+  --control-h: 42px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -40,10 +45,10 @@ code { font-size: 13px; }
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .btn.primary:hover { background: var(--accent-hover); }
 .btn.sm { height: 34px; padding: 0 12px; }
-.btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; }
 .btn.icon { width: 34px; height: 34px; padding: 0; }
 .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input, select {
@@ -77,23 +82,23 @@ table.plan td input.name { width: 100%; min-width: 140px; }
 table.plan td.soll { white-space: nowrap; color: var(--muted); }
 table.plan td.soll.overlap { color: var(--danger); font-weight: 600; }
 table.plan td.act { white-space: nowrap; text-align: right; }
-table.plan tr.brk td:first-child { color: var(--accent); }
-.tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); margin-left: 6px; }
+table.plan tr.brk td:first-child { color: var(--accent); font-weight: 600; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; margin-left: 6px; }
 details.more { margin-top: 12px; }
 details.more summary { cursor: pointer; color: var(--muted); }
 
 /* ---------- Anzeige ---------- */
 .display {
-  --lvl: var(--accent); --lvl-soft: var(--accent-soft);
-  height: 100dvh; display: grid; grid-template-rows: auto 1fr auto auto;
+  --lvl: var(--ok); --lvl-soft: var(--ok-soft);
+  height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto auto;
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: linear-gradient(var(--lvl-soft), var(--bg) 70%);
   gap: 8px; overflow: hidden;
 }
 .display.ahead { --lvl: var(--ok); --lvl-soft: var(--ok-soft); }
-.display.ok { --lvl: var(--accent); --lvl-soft: var(--accent-soft); }
+.display.ok { --lvl: var(--ok); --lvl-soft: var(--ok-soft); }
 .display.warn { --lvl: var(--warn); --lvl-soft: var(--warn-soft); }
-.display.alarm { --lvl: var(--danger); --lvl-soft: var(--danger-soft); }
+.display.alarm { --lvl: var(--danger); --lvl-fill: var(--danger-fill); --lvl-soft: var(--danger-soft); }
 .display.neutral { --lvl: var(--muted); --lvl-soft: var(--surface-2); }
 
 .d-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -105,7 +110,7 @@ details.more summary { cursor: pointer; color: var(--muted); }
 
 .bar { padding: 0 2px; }
 .bar-track { position: relative; height: clamp(22px, 7vmin, 64px); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-.bar-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--lvl); transition: width .6s ease, left .6s ease, background .4s; }
+.bar-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--lvl-fill, var(--lvl)); transition: width .6s ease, left .6s ease, background .4s; }
 .bar-mid { position: absolute; top: -2px; bottom: -2px; left: calc(50% - 2px); width: 4px; background: var(--text); opacity: .8; }
 .bar-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 3px; }
 
@@ -132,3 +137,9 @@ details.more summary { cursor: pointer; color: var(--muted); }
 
 .d-dev.long { font-size: clamp(40px, min(20vmin, 14vw), 220px); }
 .display > * { min-width: 0; }
+
+/* Athleten im laufenden Heat - Lane-Buchstabe als gelbes Schild wie in Callzone */
+.d-athletes { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: clamp(18px, 5vmin, 46px); font-weight: 800; line-height: 1.15; }
+.d-athletes .ath { display: inline-flex; align-items: center; gap: .4em; min-width: 0; overflow-wrap: anywhere; }
+.d-athletes .lane { background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 0 .35em; font-size: .8em; line-height: 1.35; }
+.d-athletes .ath-empty { color: var(--muted); font-weight: 600; font-size: .7em; }

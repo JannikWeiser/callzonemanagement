@@ -564,6 +564,7 @@
       $("dNext").textContent = "";
       $("dEnd").textContent = `Plan-Ende ${C.formatClock(ev.planEnd)}`;
       $("trainCtl").hidden = true;
+      renderAthletes(null, null);
     } else {
       const c = ev.current;
       $("dLabel").textContent = c.label;
@@ -572,12 +573,41 @@
       $("dNext").textContent = ev.next ? `Danach: ${ev.next.label} · ${C.formatClock(ev.next.start)}` : "Letzter Block";
       $("dEnd").textContent = `Ende ${C.formatClock(ev.planEnd)} → ${C.formatClock(ev.projectedEnd)}`;
       $("trainCtl").hidden = !(c.block.t === "training" && !plan.cz);
+      renderAthletes(c, progress[c.blockIndex]);
     }
 
     const age = now - lastOkAt;
     const st = $("dStatus");
     st.className = `d-status${lastOkAt === 0 || age > 30_000 ? " down" : age > 10_000 ? " stale" : ""}`;
     st.title = lastOkAt ? `Daten von vor ${Math.round(age / 1000)} s` : "Noch keine Daten";
+  }
+
+  // Oben: wer gerade im aktuellen Heat startet, je Lane ("A  CURIE Paul").
+  function renderAthletes(c, p) {
+    const box = $("dAthletes");
+    box.innerHTML = "";
+    if (!c || c.isBreak) {
+      box.hidden = true;
+      return;
+    }
+    const list = C.heatAthletes(rounds.get(c.block.round)?.data, c.block, p?.done ?? 0);
+    box.hidden = false;
+    if (!list.length) {
+      const span = document.createElement("span");
+      span.className = "ath-empty";
+      span.textContent = c.block.t === "stage" ? "Paarung folgt" : "Startliste folgt";
+      box.append(span);
+      return;
+    }
+    for (const a of list) {
+      const span = document.createElement("span");
+      span.className = "ath";
+      const lane = document.createElement("b");
+      lane.className = "lane";
+      lane.textContent = a.lane;
+      span.append(lane, document.createTextNode(a.name));
+      box.append(span);
+    }
   }
 
   function stateText(ev, now, progress) {
