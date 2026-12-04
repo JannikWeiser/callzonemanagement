@@ -244,6 +244,16 @@ Sitzung. Eine einzelne Runde veröffentlichst du als Sequence mit einer Runde.
    öffnen (QR-Code scannen) – fertig. Das Tablet braucht kein Passwort.
    Im Host-Bereich steht außerdem **„Live on the tablets: …"** – dort siehst
    du sofort, welche Runden gerade veröffentlicht sind.
+4. Auf dem Host-Gerät heißt der Startknopf unter der Sequenz jetzt
+   **„Show session <ID> (all tablets)"** (statt „Show sequence") und zeigt die
+   Sitzung, so wie alle Tablets sie sehen. Der kleine Link darunter, **„Show
+   only on this device …"**, zeigt nur eine lokale Kopie: **ohne TIs und ohne
+   spätere Plan-Änderungen**.
+
+**Gehört ein Tablet zur Sitzung?** In der Statuszeile oben rechts steht dann
+**„· Session <ID>"**. Fehlt das, läuft das Tablet mit einem normalen Runden-
+oder Sequence-Link und bekommt weder TIs noch Plan-Änderungen – dann den
+Sitzungs-Link bzw. QR-Code öffnen.
 
 **Mehrere Kategorien nebeneinander („+ Add split view"):** Ein solcher Eintrag
 der Sequence zeigt **1 bis 5 Kategorien nebeneinander** (Auswahl „Categories
