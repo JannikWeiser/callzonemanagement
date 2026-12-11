@@ -1068,8 +1068,11 @@ previously-reported problems:
   were my own readings, never confirmed - anything about how a TI looks, ends or
   is entered that the user did not say gets ASKED, and the TI-Rechner's own rules
   (short hints, no paragraph references, every field of a new TI empty, results
-  only) are the style to follow. Open: a "gap only" entry for the ghost slot of a
-  TI deleted in the TI-Rechner (ask before building). The TI list is also
+  only) are the style to follow. Decided and built (6.60): a deleted TI-Rechner TI
+  whose ghost gap still counts is a gap-only entry ("TI: no athlete"). The
+  TI-Rechner connection (6.60) stores an opaque state blob per round - never
+  interpret it, never calculate here; `canonEntry()` key order must match the
+  TI-Rechner's `czCanon`. The TI list is also
   mentioned in the Datenschutz paragraph (keep it in sync). `tiVersion` starts at
   the creation time and only grows - the viewer poll is "unchanged" only when BOTH
   `v` and `tv` match. An open TI at the END of the start list holds the sequence

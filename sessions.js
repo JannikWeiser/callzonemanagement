@@ -24,6 +24,7 @@ import crypto from "node:crypto";
 import { promisify } from "node:util";
 import express from "express";
 import "./public/session-plan.js";
+import { attachRechner, attachRechnerCors } from "./rechner.js";
 
 const { validatePlan } = globalThis.SessionPlan;
 const scrypt = promisify(crypto.scrypt);
@@ -43,7 +44,7 @@ export const DEFAULTS = {
   loginMaxFailures: 5,
   loginLockMs: 60_000,
   createPerHour: 20,
-  maxTi: 30, // technical incidents per session (open + recently done)
+  maxTi: 60, // technical incidents per session (open + recently done; TI-Rechner gap-only entries count too)
 };
 
 function newId() {
@@ -85,8 +86,12 @@ function validRecord(record) {
  *   looks up a round's discipline ("Lead"/"Boulder"/"Speed") - technical
  *   incidents (6.48) are refused for anything but Lead and Boulder; without
  *   a lookup they are refused altogether
+ * @param {(host: string, roundId: string) => Promise<object>} [opts.roundData]
+ *   the round's results (cached) - used by the TI-Rechner connection (6.60)
+ * @param {(host: string, roundId: string) => object[]} [opts.leadTempo] measured Lead tempo (6.60)
+ * @param {string[]} [opts.rechnerOrigins] origins allowed to call the TI-Rechner endpoints
  */
-export function createSessionRouter({ hostNames, secret, now = Date.now, limits = {}, roundDiscipline }) {
+export function createSessionRouter({ hostNames, secret, now = Date.now, limits = {}, roundDiscipline, roundData, leadTempo, rechnerOrigins }) {
   const cfg = { ...DEFAULTS, ...limits };
   const persistentSecret = Boolean(secret);
   const hmacSecret = secret || crypto.randomBytes(32).toString("hex");
@@ -119,7 +124,11 @@ export function createSessionRouter({ hostNames, secret, now = Date.now, limits 
   timer.unref();
 
   const router = express.Router();
-  router.use(express.json({ limit: "32kb" }));
+  // The TI-Rechner's shared state (6.60) may be larger than a plan.
+  const jsonSmall = express.json({ limit: "32kb" });
+  const jsonLarge = express.json({ limit: "96kb" });
+  router.use((req, res, next) => (/^\/[^/]+\/rechner\//.test(req.path) ? jsonLarge : jsonSmall)(req, res, next));
+  attachRechnerCors(router, rechnerOrigins);
 
   // Training entries (6.47): the manual position of a Speed training that is
   // part of the plan. One counter per training round, kept per session so two
@@ -225,6 +234,7 @@ export function createSessionRouter({ hostNames, secret, now = Date.now, limits 
           training: new Map(),
           ti: [],
           tiVersion: t,
+          rechner: new Map(),
         };
         sessions.set(id, session);
         return res.status(201).set("Cache-Control", "no-store").json({ ...publicSession(session), restored: true });
@@ -261,6 +271,7 @@ export function createSessionRouter({ hostNames, secret, now = Date.now, limits 
         training: new Map(),
         ti: [],
         tiVersion: t,
+        rechner: new Map(),
       };
       sessions.set(id, session);
       res.status(201).set("Cache-Control", "no-store").json({
@@ -561,6 +572,21 @@ export function createSessionRouter({ hostNames, secret, now = Date.now, limits 
     s.ti.splice(s.ti.indexOf(req.ti), 1);
     touchTi(s);
     res.set("Cache-Control", "no-store").json({ tiVersion: s.tiVersion });
+  });
+
+  // ---- TI-Rechner connection (6.60) -------------------------------------------
+  attachRechner(router, {
+    requireSession,
+    requireHostKey,
+    bad,
+    now,
+    cfg,
+    roundData: roundData ?? (async () => null),
+    leadTempo,
+    touchTi,
+    releaseUsers,
+    planRoundIds,
+    newTiId: () => crypto.randomBytes(5).toString("hex"),
   });
 
   // ---- who is online (host only) ------------------------------------------

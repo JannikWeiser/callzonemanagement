@@ -4070,6 +4070,56 @@ event has Speed rounds. It is an `<a target="_blank">`, not a `.mode-tab`, so
 mode. Its href hands the event over (`/pace/?host=<host>&event=<id>`), Pace
 then loads it right away; opened directly, Pace keeps its own host/event input.
 
+### 6.60 TI-Rechner connection: shared state per round, names, "Send to Callzone", measured Lead pace
+
+**What (asked by the owner, 11.12.2026):** the TI-Rechner (ti.comptools.cloud,
+repo `ti-rechner`) can optionally connect to a session "like a user account":
+footer link → session link/ID + host password → `POST /:id/login` → `hostKey`.
+Both tools keep working stand-alone; 6.51 still holds - **the Callzone never
+calculates a TI position**, it only stores and shows what the TI-Rechner sends.
+Code: `rechner.js` (routes), `lead-tempo.js` (pace), wired in `sessions.js` /
+`server.js`; tests `test/rechner.test.js`.
+
+**Owner's decisions:**
+1. Results reach the wall only with the button "An Callzone senden".
+2. A TI deleted in the TI-Rechner whose ghost gap still counts is sent as a
+   gap-only entry (`gapOnly:true`, `athleteId:null`) → "TI: no athlete" on every
+   boulder of the block (`restartHere` is false for it, `incidentHoldsRound()`
+   ignores it). This closes the "open" point of 6.51.
+3. Names: the TI-Rechner loads the round's start list per block (`roundBlocks()`:
+   Boulder one block per course, `course` A/B only when there are two; Lead one
+   block per route) and fills bib ↔ start position both ways.
+4. Lead: "after X athletes, in front of position Y". The server measures the
+   pace: `createLeadTempo()` observes every `/api/round` fetch (`fetchRound()`,
+   3 s cache) and returns the median gap between observed starts per route
+   (gaps < 20 s or > 30 min ignored, ≥ 2 gaps needed). In memory only.
+5. Several devices sync: per round and discipline the server keeps the
+   TI-Rechner's state as an **opaque blob with a version** (starts at the clock,
+   so a restarted server never reuses one). `PUT .../state` with a stale
+   `baseVersion` → 409 + current state; the device replays its pending
+   operations on it and retries. The server never interprets the blob
+   (60 kB max, 40 states per session).
+
+**Routes (CORS only for ti.comptools.cloud and localhost:8765, only on
+`/:id/rechner*` and `/:id/login`; `attachRechnerCors` is registered right after
+the body parsers so it also covers login; body limit 96 kB on `/rechner/`):**
+- `GET /:id/rechner` - Lead/Boulder rounds of the plan.
+- `GET /:id/rechner/:roundId?disc=&v=&h=` - `blocks` only when the hash `h`
+  changed, `tempo` (Lead), `state` (`unchanged` when `v` matches), `wall`
+  (`[{ext,no,done,rin}]`), `tiVersion`.
+- `PUT /:id/rechner/:roundId/state` - shared state (above).
+- `PUT /:id/rechner/:roundId/wall` - **all or nothing**: every entry is
+  resolved against the start list first (errors per entry in German and
+  English); then open TI-Rechner TIs of that round/discipline that were not
+  sent are removed, existing ones updated in place (id and number kept), new
+  ones added with `createdAt = base + index` (sent order). Done TIs stay.
+  `rin` is the canonical entry (`canonEntry()`, key order matters - the
+  TI-Rechner compares it to show "up to date"). `reuseOf` is resolved by `ext`.
+  TIs from the TI-Rechner have no Edit button in the JP list.
+
+The host panel shows `https://ti.comptools.cloud/#cz=<id>` with a QR code
+(`TI_RECHNER_URL` at the top of `app.js`); the id is in the `#` part only.
+
 ## 7. Explicitly out of scope (do not "fix" without asking)
 
 - **A visual bracket tree** for Speed elimination (like the PDF heat sheet

@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSessionRouter } from "./sessions.js";
+import { createLeadTempo } from "./lead-tempo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -121,6 +122,21 @@ async function upstreamJson(host, urlPath) {
   return res.json();
 }
 
+// Every fresh round fetch also feeds the Lead tempo measurement (6.60): the
+// time between athletes starting on a route, for the TI-Rechner.
+const leadTempo = createLeadTempo();
+function fetchRound(host, roundId) {
+  return cachedFetch(`round:${host}:${roundId}`, 3_000, async () => {
+    const data = await upstreamJson(host, `/api/v1/category_rounds/${roundId}/results`);
+    try {
+      leadTempo.observe(`${host}:${roundId}`, data);
+    } catch (err) {
+      console.error("Lead tempo:", err);
+    }
+    return data;
+  });
+}
+
 const app = express();
 // Behind Render's proxy, req.ip must be the real client (the session login
 // and create rate limits are per IP).
@@ -136,12 +152,10 @@ const sessionRouter = createSessionRouter({
   secret: process.env.SESSION_SECRET?.trim() || undefined,
   // Technical incidents (6.48) are Lead/Boulder only - the discipline comes
   // from the same (3 s cached) round fetch the tablets use.
-  roundDiscipline: async (host, roundId) => {
-    const data = await cachedFetch(`round:${host}:${roundId}`, 3_000, () =>
-      upstreamJson(host, `/api/v1/category_rounds/${roundId}/results`)
-    );
-    return data?.discipline ?? null;
-  },
+  roundDiscipline: async (host, roundId) => (await fetchRound(host, roundId))?.discipline ?? null,
+  // TI-Rechner connection (6.60): start lists, wall entries, Lead tempo
+  roundData: fetchRound,
+  leadTempo: (host, roundId) => leadTempo.tempo(`${host}:${roundId}`),
 });
 app.use("/api/session", sessionRouter);
 if (!sessionRouter.persistentSecret) {
@@ -207,9 +221,7 @@ app.get("/api/event/:host/:eventId", requireHost, requireNumericId("eventId"), a
 app.get("/api/round/:host/:roundId", requireHost, requireNumericId("roundId"), async (req, res) => {
   const { host, roundId } = req.params;
   try {
-    const data = await cachedFetch(`round:${host}:${roundId}`, 3_000, () =>
-      upstreamJson(host, `/api/v1/category_rounds/${roundId}/results`)
-    );
+    const data = await fetchRound(host, roundId);
     res.set("Cache-Control", "no-store").json(data);
   } catch (err) {
     sendUpstreamError(res, err);

@@ -260,7 +260,9 @@
       if (isSuperseded && isSuperseded(view, routeId)) continue;
       // Boulder: the athlete only on the boulder he climbs again, an empty
       // place on the others. Lead: no boulderRouteId, the athlete on the route.
-      const restartHere = ti.boulderRouteId == null || ti.boulderRouteId === routeId;
+      // `gapOnly` (6.60, from the TI-Rechner): a slot whose TI was deleted but
+      // whose gap still counts - an empty place on every boulder, no athlete.
+      const restartHere = !ti.gapOnly && (ti.boulderRouteId == null || ti.boulderRouteId === routeId);
       // A TI that uses another one's slot has no gap of its own: it only draws its
       // athlete (the empty places are the owner's). An owner's empty place on the
       // reuser's boulder is replaced by the athlete.

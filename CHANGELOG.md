@@ -8,6 +8,14 @@ section number); this file is the *what happened, when* log.
 ## Unreleased
 
 ### Added
+- **Optional connection to the TI-Rechner.** The TI-Rechner can log in to a
+  session with the host password, share its TIs between several devices
+  (versioned state per round), show names next to bibs, and send its results to
+  the wall with "An Callzone senden". A deleted TI whose gap still counts shows
+  as "TI: no athlete". The server measures the Lead pace (median time per
+  athlete and route) for "after X athletes, in front of position Y". The host
+  panel shows the TI-Rechner link with a QR code. See
+  [ARCHITECTURE.md §6.60](ARCHITECTURE.md#660-ti-rechner-connection-shared-state-per-round-names-send-to-callzone-measured-lead-pace).
 - **Pace (`/pace/`): a separate Speed schedule tool, linked next to the mode
   tabs.** For events with Speed rounds a small dashed "Pace ↗" link (marked
   "separate tool") opens Pace in a new tab with the loaded event handed over.

@@ -393,6 +393,27 @@ Gut zu wissen:
 - Das Passwort kann nicht zurückgesetzt werden – notier es dir. Notfalls eine
   neue Sitzung erstellen.
 
+### TI-Rechner verbinden (optional)
+
+Statt jeden TI im JP-Formular abzutippen, kann der **TI-Rechner** die Ergebnisse
+direkt schicken:
+
+1. Im Host-Bereich (Block „Jury President (JP)“) steht der **Link zum TI-Rechner**
+   mit QR-Code. Am Handy öffnen (oder im TI-Rechner unten „Callzone-Management
+   verbinden“ antippen und den Session-Link eingeben).
+2. **Host-Passwort** eingeben, dann die **Lead- und/oder Boulder-Runde** wählen.
+3. Im TI-Rechner erscheint zur Startnummer der **Name**, Startnummer und
+   Startposition ergänzen sich gegenseitig. Bei Lead nimmt er den hier
+   **gemessenen Takt** (Ø Zeit pro Athlet der Route).
+4. Mehrere Handys mit derselben Runde sehen **dieselben TIs**.
+5. **„An Callzone senden“** bringt alle TIs der Runde auf die Wand. Die Zeile
+   daneben zeigt „Callzone ✓ aktuell“ oder wie viele Änderungen noch fehlen.
+   Wird ein TI gelöscht, dessen Lücke noch zählt, steht dort „TI: no athlete“.
+
+TIs aus dem TI-Rechner stehen in der JP-Liste mit „from the TI-Rechner“ und werden
+dort nur erledigt, nicht bearbeitet. Ohne Verbindung funktionieren beide Tools
+wie bisher.
+
 ## 8. Vollbild & Bildschirm wach halten
 
 Oben auf dem Board gibt es den Button **„Fullscreen + Always On"**. Ein

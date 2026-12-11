@@ -4,6 +4,9 @@ const STORAGE_KEY = "callzone-selection";
 // screen shows as many as fit (at least FIT_ROWS), the rest stays hidden
 const QUEUE_MAX = SessionPlan.LANE_QUEUE;
 
+// The TI-Rechner (6.51, 6.60) - the calculator the JP takes the TI position from.
+const TI_RECHNER_URL = "https://ti.comptools.cloud/";
+
 const el = {
   eventId: document.getElementById("eventId"),
   host: document.getElementById("host"),
@@ -102,6 +105,9 @@ const el = {
   sessionPlanSummary: document.getElementById("sessionPlanSummary"),
   juryPanel: document.getElementById("juryPanel"),
   juryLink: document.getElementById("juryLink"),
+  rechnerLink: document.getElementById("rechnerLink"),
+  rechnerQr: document.getElementById("rechnerQr"),
+  copyRechnerLink: document.getElementById("copyRechnerLink"),
   copyJuryLink: document.getElementById("copyJuryLink"),
   juryQr: document.getElementById("juryQr"),
   jury: document.getElementById("jury"),
@@ -1632,6 +1638,7 @@ wireCopyButton(el.controlLink, el.copyControlLink);
 wireCopyButton(el.sessionLink, el.copySessionLink);
 wireCopyButton(el.sessionControlLink, el.copySessionControlLink);
 wireCopyButton(el.juryLink, el.copyJuryLink);
+wireCopyButton(el.rechnerLink, el.copyRechnerLink);
 
 // --- Fullscreen + screen-wake-lock ("kiosk mode") for a tablet mounted on
 // a wall: keeps the board visible full-bleed and stops the OS from locking
@@ -2955,7 +2962,7 @@ function withTechnicalIncidents(lane, round, route) {
 // the JP has had the athlete climb again.
 function incidentHoldsRound(round) {
   const list = sessionIncidentsFor(round);
-  return list.some((ti) => !ti.done && incidentAnchor(ti, list) == null);
+  return list.some((ti) => !ti.done && !ti.gapOnly && incidentAnchor(ti, list) == null);
 }
 
 function buildLane(round, route, laneLabelPrefix, boulderFinalMode, previewRoute) {
@@ -4848,6 +4855,13 @@ function renderHostPanel() {
     el.juryLink.value = juryLink;
     renderQrCode(el.juryQr, juryLink);
   }
+  // The TI-Rechner connects to this session (6.60): the id travels in the
+  // #fragment, so it never reaches a server; the password is asked there.
+  const rechnerLink = `${TI_RECHNER_URL}#cz=${encodeURIComponent(hostSession.id)}`;
+  if (el.rechnerLink.value !== rechnerLink) {
+    el.rechnerLink.value = rechnerLink;
+    renderQrCode(el.rechnerQr, rechnerLink);
+  }
   updateSessionDirty();
   startHostClientsPolling();
 }
@@ -6166,8 +6180,13 @@ function renderJuryList() {
     const text = document.createElement("div");
     text.className = "jury-item-text";
     const owner = ti.reuseOf != null ? j.ti.find((x) => x.id === ti.reuseOf) : null;
-    text.textContent =
-      ti.boulderRouteId == null
+    // From the TI-Rechner (6.60): its label ("Bib 104"), and a gap-only slot
+    // (its TI was deleted there, the gap still counts) has no athlete.
+    const fromRechner = ti.source === "ti-rechner";
+    if (fromRechner) meta.textContent += ` · from the TI-Rechner${ti.label ? ` (${ti.label})` : ""}`;
+    text.textContent = ti.gapOnly
+      ? `TI: no athlete · ${round ? laneLabelPrefixFor(round) : "Boulder"} 1 free in front of ${nameOf(anchorId)}`
+      : ti.boulderRouteId == null
         ? `${nameOf(ti.athleteId)} ${anchorId != null ? `before ${nameOf(anchorId)}` : "at the end"}`
         : owner
         ? `${nameOf(ti.athleteId)} · uses the slot of TI ${owner.no}`
@@ -6178,13 +6197,17 @@ function renderJuryList() {
     const buttons = document.createElement("div");
     buttons.className = "jury-item-buttons";
     if (!ti.done && j.hostKey) {
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "ghost";
-      editBtn.textContent = "Edit";
-      editBtn.disabled = j.pending;
-      editBtn.addEventListener("click", () => startJuryEdit(ti));
-      buttons.appendChild(editBtn);
+      // A TI from the TI-Rechner is changed there (its next "Send" would
+      // overwrite an edit made here) - "TI done" and "Remove" stay.
+      if (!fromRechner) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "ghost";
+        editBtn.textContent = "Edit";
+        editBtn.disabled = j.pending;
+        editBtn.addEventListener("click", () => startJuryEdit(ti));
+        buttons.appendChild(editBtn);
+      }
       const doneBtn = document.createElement("button");
       doneBtn.type = "button";
       doneBtn.textContent = "TI done";
